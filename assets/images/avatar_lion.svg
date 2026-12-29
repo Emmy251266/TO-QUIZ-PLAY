@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Golden Lion avatar">
+  <rect width="128" height="128" fill="#FFF0BD"/>
+  <circle cx="64" cy="70" r="42" fill="#D98218"/>
+  <g fill="#C96F12">
+    <circle cx="64" cy="27" r="11"/>
+    <circle cx="38" cy="37" r="11"/>
+    <circle cx="90" cy="37" r="11"/>
+    <circle cx="24" cy="60" r="11"/>
+    <circle cx="104" cy="60" r="11"/>
+    <circle cx="28" cy="86" r="11"/>
+    <circle cx="100" cy="86" r="11"/>
+    <circle cx="48" cy="106" r="11"/>
+    <circle cx="80" cy="106" r="11"/>
+  </g>
+  <circle cx="39" cy="48" r="10" fill="#F4B93B"/>
+  <circle cx="89" cy="48" r="10" fill="#F4B93B"/>
+  <circle cx="39" cy="48" r="5" fill="#FFDE7A"/>
+  <circle cx="89" cy="48" r="5" fill="#FFDE7A"/>
+  <circle cx="64" cy="70" r="30" fill="#F7C242"/>
+  <ellipse cx="64" cy="82" rx="16" ry="12" fill="#FFF5D6"/>
+  <circle cx="52" cy="65" r="4.5" fill="#1E1910"/>
+  <circle cx="76" cy="65" r="4.5" fill="#1E1910"/>
+  <circle cx="53.5" cy="63.5" r="1.6" fill="#FFFFFF"/>
+  <circle cx="77.5" cy="63.5" r="1.6" fill="#FFFFFF"/>
+  <path d="M58 77 Q64 73 70 77 L64 83 Z" fill="#1E1910"/>
+  <path d="M56 85 Q64 91 72 85" fill="none" stroke="#1E1910" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="43" cy="76" r="5" fill="#F2994A" opacity="0.5"/>
+  <circle cx="85" cy="76" r="5" fill="#F2994A" opacity="0.5"/>
+  <path d="M46 42 L51 24 L64 33 L77 24 L82 42 Z" fill="#F0C22B" stroke="#1E1910" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="51" cy="23" r="2.8" fill="#E53935"/>
+  <circle cx="64" cy="31" r="2.8" fill="#1E88E5"/>
+  <circle cx="77" cy="23" r="2.8" fill="#16A34A"/>
+</svg>

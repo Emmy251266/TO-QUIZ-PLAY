@@ -1,0 +1,8 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/join", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/profile.html" },
+    { "source": "/waiting", "destination": "/waiting.html" }
+  ]
+}

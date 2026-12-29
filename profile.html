@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO-Quiz — Pick Your Look</title>
+  <link rel="icon" type="image/png" href="assets/logos/to-badge-black-on-yellow-gold.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1E1910">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Clean 2D Light Gold & Ivory Quiz Background -->
+    <div class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+      <img src="assets/images/bg_mobile.svg" alt="" class="w-full h-full object-cover object-center">
+    </div>
+
+    <!-- Slim Dark Top Bar -->
+    <header class="bg-secondary text-on-secondary border-b border-primary/30 px-gutter-md py-gutter-sm grid grid-cols-[1fr_auto_1fr] items-center sticky top-0 z-20">
+      <a href="index.html" class="justify-self-start inline-flex items-center gap-gutter-xs text-on-secondary hover:text-primary transition-colors duration-state-change" aria-label="Back to Game PIN">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+        <span class="font-label text-label-sm">PIN</span>
+      </a>
+
+      <div class="inline-flex items-center gap-gutter-sm">
+        <img src="assets/logos/to-badge-black-on-yellow-gold.png" alt="T.O Crown Logo" class="w-8 h-8 rounded-md object-cover border border-primary/60">
+        <img src="assets/logos/to-name-gold.png" alt="TO-Quiz" class="h-5 w-auto object-contain">
+      </div>
+
+      <span id="header-pin" class="justify-self-end px-gutter-sm py-0.5 rounded-full bg-surface/10 border border-primary/40 font-label text-label-sm text-primary tabular-nums">--- ---</span>
+    </header>
+
+    <!-- Centered Nickname & 2D Cartoon Avatar Card -->
+    <main class="relative z-10 flex-1 w-full max-w-md mx-auto px-gutter-md py-gutter-lg flex flex-col justify-center gap-gutter-md">
+      <form id="profile-form" class="bg-surface/95 border border-outline-variant rounded-xl p-gutter-xl shadow-lg flex flex-col gap-gutter-lg" aria-label="Player nickname and avatar">
+
+        <!-- Live Avatar Preview -->
+        <div class="flex flex-col items-center gap-gutter-sm text-center">
+          <img id="selected-avatar-preview" src="assets/images/avatar_lion.svg" alt="Selected player avatar" class="w-20 h-20 rounded-full object-cover border-4 border-primary bg-primary-container shadow-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-display text-display-lg-mobile text-on-surface">Pick Your Look</h1>
+            <p class="text-body-md text-on-surface-variant">Choose a nickname and avatar for the lobby</p>
+          </div>
+        </div>
+
+        <!-- Nickname -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Your nickname</span>
+          <input id="nickname-input" type="text" maxlength="16" autocomplete="off" class="w-full rounded-lg bg-surface-container-low border-2 border-outline-variant px-gutter-md py-3 text-center font-headline text-title-lg text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" placeholder="Enter nickname">
+        </label>
+
+        <!-- 2D Cartoon Avatar Picker -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Select your avatar</span>
+          <div id="avatar-picker" class="grid grid-cols-3 gap-gutter-md">
+            <button type="button" data-avatar="assets/images/avatar_lion.svg" aria-pressed="true" aria-label="Golden Lion" class="avatar-opt rounded-xl p-gutter-xs border-2 border-primary bg-primary-container flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="assets/images/avatar_lion.svg" alt="Golden Lion" class="w-16 h-16 rounded-full object-cover">
+            </button>
+            <button type="button" data-avatar="assets/images/avatar_fox.svg" aria-pressed="false" aria-label="Clever Fox" class="avatar-opt rounded-xl p-gutter-xs border border-outline-variant bg-surface-container-low hover:border-outline flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="assets/images/avatar_fox.svg" alt="Clever Fox" class="w-16 h-16 rounded-full object-cover">
+            </button>
+            <button type="button" data-avatar="assets/images/avatar_bot.svg" aria-pressed="false" aria-label="Friendly Bot" class="avatar-opt rounded-xl p-gutter-xs border border-outline-variant bg-surface-container-low hover:border-outline flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="assets/images/avatar_bot.svg" alt="Friendly Bot" class="w-16 h-16 rounded-full object-cover">
+            </button>
+            <button type="button" data-avatar="assets/images/avatar_owl.svg" aria-pressed="false" aria-label="Wise Owl" class="avatar-opt rounded-xl p-gutter-xs border border-outline-variant bg-surface-container-low hover:border-outline flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="assets/images/avatar_owl.svg" alt="Wise Owl" class="w-16 h-16 rounded-full object-cover">
+            </button>
+            <button type="button" data-avatar="assets/images/avatar_cat.svg" aria-pressed="false" aria-label="Happy Cat" class="avatar-opt rounded-xl p-gutter-xs border border-outline-variant bg-surface-container-low hover:border-outline flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="assets/images/avatar_cat.svg" alt="Happy Cat" class="w-16 h-16 rounded-full object-cover">
+            </button>
+            <button type="button" data-avatar="assets/images/avatar_bear.svg" aria-pressed="false" aria-label="Cozy Bear" class="avatar-opt rounded-xl p-gutter-xs border border-outline-variant bg-surface-container-low hover:border-outline flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <img src="assets/images/avatar_bear.svg" alt="Cozy Bear" class="w-16 h-16 rounded-full object-cover">
+            </button>
+          </div>
+        </div>
+
+        <p id="profile-error" hidden class="text-center font-label text-label-md text-error bg-error-container border border-error/30 rounded-lg px-gutter-md py-gutter-sm"></p>
+
+        <!-- Enter Game CTA -->
+        <button id="enter-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg border-b-4 border-on-primary-container hover:brightness-105 active:translate-y-0.5 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary shadow-md">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+          <span id="enter-label">Enter Game</span>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/js/supabase.min.js"></script>
+  <script>
+    (function () {
+      const cfg = window.TOQUIZ_CONFIG || {};
+      const params = new URLSearchParams(window.location.search);
+      const pin = String(params.get('pin') || sessionStorage.getItem('toquiz_pin') || '').replace(/\D/g, '').slice(0, 6);
+
+      if (pin.length !== 6) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      sessionStorage.setItem('toquiz_pin', pin);
+      document.getElementById('header-pin').textContent = `${pin.slice(0, 3)} ${pin.slice(3)}`;
+
+      const isConfigured =
+        cfg.SUPABASE_URL &&
+        cfg.SUPABASE_ANON_KEY &&
+        !cfg.SUPABASE_URL.includes('YOUR-PROJECT-ID') &&
+        !cfg.SUPABASE_ANON_KEY.includes('YOUR-SUPABASE-ANON-KEY');
+      const supabase = isConfigured
+        ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+        : null;
+
+      const form = document.getElementById('profile-form');
+      const nicknameInput = document.getElementById('nickname-input');
+      const preview = document.getElementById('selected-avatar-preview');
+      const errorEl = document.getElementById('profile-error');
+      const enterBtn = document.getElementById('enter-btn');
+      const enterLabel = document.getElementById('enter-label');
+      const options = Array.from(document.querySelectorAll('.avatar-opt'));
+
+      let selectedAvatar = sessionStorage.getItem('toquiz_avatar') || 'assets/images/avatar_lion.svg';
+      const savedName = sessionStorage.getItem('toquiz_nickname') || '';
+      if (savedName) nicknameInput.value = savedName;
+
+      function selectAvatar(url) {
+        selectedAvatar = url;
+        preview.src = url;
+        options.forEach((item) => {
+          const active = item.dataset.avatar === url;
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+          item.className = active
+            ? 'avatar-opt rounded-xl p-gutter-xs border-2 border-primary bg-primary-container flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary'
+            : 'avatar-opt rounded-xl p-gutter-xs border border-outline-variant bg-surface-container-low hover:border-outline flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary';
+        });
+      }
+
+      if (options.some((o) => o.dataset.avatar === selectedAvatar)) {
+        selectAvatar(selectedAvatar);
+      }
+      options.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.avatar) selectAvatar(btn.dataset.avatar);
+        });
+      });
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorEl.hidden = true;
+
+        const nickname = nicknameInput.value.trim();
+        if (!nickname) {
+          showError('Please enter a nickname to join.');
+          nicknameInput.focus();
+          return;
+        }
+        if (!supabase) {
+          showError('Player site is not connected to Supabase yet.');
+          return;
+        }
+
+        enterBtn.disabled = true;
+        enterLabel.textContent = 'Joining...';
+
+        try {
+          const existingId = sessionStorage.getItem('toquiz_player_id') || null;
+          const { data, error } = await supabase.rpc('player_join_game', {
+            p_pin: pin,
+            p_nickname: nickname,
+            p_avatar: selectedAvatar,
+            p_player_id: existingId,
+          });
+
+          enterBtn.disabled = false;
+          enterLabel.textContent = 'Enter Game';
+
+          if (error || !data || !data.ok) {
+            showError((data && data.error) || 'Could not join lobby. Please try again.');
+            return;
+          }
+
+          sessionStorage.setItem('toquiz_game_id', data.game_id);
+          sessionStorage.setItem('toquiz_pin', data.pin);
+          sessionStorage.setItem('toquiz_player_id', data.player.id);
+          sessionStorage.setItem('toquiz_nickname', data.player.nickname);
+          sessionStorage.setItem('toquiz_avatar', data.player.avatar);
+          sessionStorage.setItem('toquiz_player_count', String(data.player_count || 1));
+          window.location.href = 'waiting.html';
+        } catch (err) {
+          enterBtn.disabled = false;
+          enterLabel.textContent = 'Enter Game';
+          showError('Network error. Make sure mobile data is ON to join.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

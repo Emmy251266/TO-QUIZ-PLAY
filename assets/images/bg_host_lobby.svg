@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDFBF5"/>
+      <stop offset="50%" stop-color="#FBF8F1"/>
+      <stop offset="100%" stop-color="#F3ECDA"/>
+    </linearGradient>
+    <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="22" cy="22" r="2" fill="#D9D0BA" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#dots)"/>
+  <!-- Left geometric accents (clean 2D flat style) -->
+  <circle cx="-40" cy="180" r="210" fill="#FFF0BD" opacity="0.85"/>
+  <rect x="65" y="135" width="96" height="96" rx="22" fill="#F0C22B" transform="rotate(-14 113 183)" opacity="0.9"/>
+  <polygon points="210,760 280,880 140,880" fill="#1E1910" opacity="0.08"/>
+  <rect x="40" y="640" width="130" height="130" rx="28" fill="#EFE8D6" transform="rotate(18 105 705)"/>
+  <circle cx="145" cy="950" r="145" fill="#F0C22B" opacity="0.22"/>
+  <path d="M235 280 l28 28 -28 28 -28 -28 z" fill="#006B87" opacity="0.18"/>
+  <circle cx="285" cy="520" r="14" fill="#F0C22B" opacity="0.65"/>
+  <circle cx="120" cy="460" r="24" fill="none" stroke="#F0C22B" stroke-width="6" opacity="0.45"/>
+  <!-- Right geometric accents -->
+  <circle cx="1940" cy="880" r="240" fill="#FFF0BD" opacity="0.85"/>
+  <path d="M1780 140 l72 72 -72 72 -72 -72 z" fill="#F0C22B" opacity="0.28"/>
+  <rect x="1710" y="390" width="110" height="110" rx="26" fill="#1E1910" opacity="0.07" transform="rotate(16 1765 445)"/>
+  <polygon points="1680,760 1755,895 1605,895" fill="#F0C22B" opacity="0.32"/>
+  <circle cx="1820" cy="650" r="26" fill="none" stroke="#006B87" stroke-width="6" opacity="0.22"/>
+  <circle cx="1635" cy="240" r="12" fill="#E53935" opacity="0.3"/>
+  <circle cx="1845" cy="120" r="18" fill="#16A34A" opacity="0.24"/>
+  <!-- Soft floating sparkles -->
+  <g fill="#F0C22B" opacity="0.55">
+    <path d="M360 160 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 z"/>
+    <path d="M1560 910 l7 18 18 7 -18 7 -7 18 -7 -18 -18 -7 18 -7 z"/>
+  </g>
+</svg>

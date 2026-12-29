@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO-Quiz — Join Game</title>
+  <link rel="icon" type="image/png" href="assets/logos/to-badge-black-on-yellow-gold.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1E1910">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Clean 2D Light Gold & Ivory Quiz Background -->
+    <div class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+      <img src="assets/images/bg_mobile.svg" alt="" class="w-full h-full object-cover object-center">
+    </div>
+
+    <!-- Slim Dark Top Bar -->
+    <header class="bg-secondary text-on-secondary border-b border-primary/30 px-gutter-md py-gutter-sm flex items-center justify-center sticky top-0 z-20">
+      <div class="inline-flex items-center gap-gutter-sm">
+        <img src="assets/logos/to-badge-black-on-yellow-gold.png" alt="T.O Crown Logo" class="w-8 h-8 rounded-md object-cover border border-primary/60">
+        <img src="assets/logos/to-name-gold.png" alt="TO-Quiz" class="h-5 w-auto object-contain">
+      </div>
+    </header>
+
+    <!-- Centered Join PIN Card -->
+    <main class="relative z-10 flex-1 w-full max-w-md mx-auto px-gutter-md py-gutter-lg flex flex-col justify-center gap-gutter-md">
+      <form id="join-pin-form" class="bg-surface/95 border border-outline-variant rounded-xl p-gutter-xl shadow-lg flex flex-col gap-gutter-lg" aria-label="Join game">
+        <div class="text-center flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-display-lg-mobile text-on-surface">Join a Quiz</h1>
+          <p class="text-body-md text-on-surface-variant">Enter the Game PIN shown on the host screen</p>
+        </div>
+
+        <div id="qr-filled-badge" hidden class="mx-auto inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-primary-container border border-primary/50 text-on-primary-container font-label text-label-sm">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v4h-4v-2h2v-2z"/></svg>
+          <span>PIN filled from QR code</span>
+        </div>
+
+        <!-- Game PIN -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Game PIN</span>
+          <input id="pin-input" type="text" inputmode="numeric" autocomplete="off" maxlength="7" class="w-full rounded-lg bg-surface-container-low border-2 border-outline-variant px-gutter-md py-3.5 text-center font-display text-display-xl-mobile text-on-surface tabular-nums focus:border-secondary focus:ring-1 focus:ring-secondary" placeholder="000 000">
+        </label>
+
+        <p id="pin-error" hidden class="text-center font-label text-label-md text-error bg-error-container border border-error/30 rounded-lg px-gutter-md py-gutter-sm"></p>
+
+        <!-- Next CTA -->
+        <button id="next-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg border-b-4 border-on-primary-container hover:brightness-105 active:translate-y-0.5 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary shadow-md">
+          <span id="next-label">Next</span>
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+
+        <p class="text-center font-label text-label-sm text-on-surface-variant">
+          Join online now — once the game starts, you can turn off mobile data!
+        </p>
+      </form>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/js/supabase.min.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    (function () {
+      const cfg = window.TOQUIZ_CONFIG || {};
+      const isConfigured =
+        cfg.SUPABASE_URL &&
+        cfg.SUPABASE_ANON_KEY &&
+        !cfg.SUPABASE_URL.includes('YOUR-PROJECT-ID') &&
+        !cfg.SUPABASE_ANON_KEY.includes('YOUR-SUPABASE-ANON-KEY');
+
+      const supabase = isConfigured
+        ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+        : null;
+
+      const form = document.getElementById('join-pin-form');
+      const pinInput = document.getElementById('pin-input');
+      const pinError = document.getElementById('pin-error');
+      const qrBadge = document.getElementById('qr-filled-badge');
+      const nextBtn = document.getElementById('next-btn');
+      const nextLabel = document.getElementById('next-label');
+
+      function formatDigits(raw) {
+        const digits = String(raw || '').replace(/\D/g, '').slice(0, 6);
+        return digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits;
+      }
+
+      function normalizeDigits(raw) {
+        return String(raw || '').replace(/\D/g, '').slice(0, 6);
+      }
+
+      function showError(msg) {
+        pinError.textContent = msg;
+        pinError.hidden = false;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlPin = normalizeDigits(params.get('pin'));
+      const urlMsg = params.get('msg');
+
+      if (urlMsg) showError(urlMsg);
+      if (urlPin.length === 6) {
+        pinInput.value = formatDigits(urlPin);
+        qrBadge.hidden = false;
+      }
+
+      pinInput.addEventListener('input', () => {
+        pinError.hidden = true;
+        qrBadge.hidden = true;
+        pinInput.value = formatDigits(pinInput.value);
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        pinError.hidden = true;
+
+        const pin = normalizeDigits(pinInput.value);
+        if (pin.length !== 6) {
+          showError('Please enter the 6-digit Game PIN.');
+          pinInput.focus();
+          return;
+        }
+
+        if (!supabase) {
+          showError('Player site is not connected to Supabase yet. Add your URL & anon key in config.js.');
+          return;
+        }
+
+        nextBtn.disabled = true;
+        nextLabel.textContent = 'Checking...';
+
+        try {
+          const { data, error } = await supabase.rpc('check_game_pin', { p_pin: pin });
+          nextBtn.disabled = false;
+          nextLabel.textContent = 'Next';
+
+          if (error || !data || !data.ok) {
+            showError((data && data.error) || 'Could not find that Game PIN. Check your connection and try again.');
+            return;
+          }
+
+          if (sessionStorage.getItem('toquiz_pin') !== data.pin) {
+            sessionStorage.removeItem('toquiz_player_id');
+          }
+          sessionStorage.setItem('toquiz_pin', data.pin);
+          sessionStorage.setItem('toquiz_game_id', data.game_id);
+          sessionStorage.setItem('toquiz_player_count', String(data.player_count || 0));
+          window.location.href = `profile.html?pin=${encodeURIComponent(data.pin)}`;
+        } catch (err) {
+          nextBtn.disabled = false;
+          nextLabel.textContent = 'Next';
+          showError('Cannot reach TO-Quiz server. Make sure mobile data is ON to join.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

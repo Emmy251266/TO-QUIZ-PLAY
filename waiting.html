@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO-Quiz — Waiting Lobby</title>
+  <link rel="icon" type="image/png" href="assets/logos/to-badge-black-on-yellow-gold.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1E1910">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Clean 2D Light Gold & Ivory Quiz Background -->
+    <div class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+      <img src="assets/images/bg_mobile.svg" alt="" class="w-full h-full object-cover object-center">
+    </div>
+
+    <!-- Slim Dark Top Bar -->
+    <header class="bg-secondary text-on-secondary border-b border-primary/30 px-gutter-md py-gutter-sm grid grid-cols-[1fr_auto_1fr] items-center sticky top-0 z-20">
+      <a id="edit-profile-link" href="profile.html" class="justify-self-start inline-flex items-center gap-gutter-xs text-on-secondary hover:text-primary transition-colors duration-state-change" aria-label="Edit nickname or avatar">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+        <span class="font-label text-label-sm">Edit</span>
+      </a>
+
+      <div class="inline-flex items-center gap-gutter-sm">
+        <img src="assets/logos/to-badge-black-on-yellow-gold.png" alt="T.O Crown Logo" class="w-8 h-8 rounded-md object-cover border border-primary/60">
+        <img src="assets/logos/to-name-gold.png" alt="TO-Quiz" class="h-5 w-auto object-contain">
+      </div>
+
+      <span id="header-pin" class="justify-self-end px-gutter-sm py-0.5 rounded-full bg-surface/10 border border-primary/40 font-label text-label-sm text-primary tabular-nums">--- ---</span>
+    </header>
+
+    <!-- Player Waiting Stage -->
+    <main class="relative z-10 flex-1 w-full max-w-md mx-auto px-gutter-md py-gutter-lg flex flex-col justify-center gap-gutter-lg">
+
+      <!-- Waiting Card -->
+      <section id="waiting-card" class="bg-surface/95 border border-outline-variant rounded-xl p-gutter-xl shadow-lg flex flex-col items-center text-center gap-gutter-md" aria-label="Waiting for host">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-surface border border-success text-success font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.1 14.3L6.7 12.1l1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4z"/></svg>
+          <span>You're in!</span>
+        </span>
+
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <img id="player-avatar" src="assets/images/avatar_lion.svg" alt="Your avatar" class="w-20 h-20 rounded-full object-cover border-4 border-primary bg-primary-container shadow-md">
+          <span id="player-nickname" class="font-display text-headline-md text-on-surface">Player</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-display-lg-mobile text-on-surface text-balance">Watch the host screen</h1>
+          <p class="text-body-md text-on-surface-variant text-pretty">See your nickname on the big screen? Keep mobile data ON until the game starts, then the quiz downloads so you can play offline!</p>
+        </div>
+
+        <!-- Real Live Connection & Player Count -->
+        <div class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface">
+              <svg class="w-4 h-4 shrink-0 text-on-primary-container animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+              <span id="status-text">Waiting for host...</span>
+            </span>
+            <span id="joined-count" class="font-label text-label-sm text-on-surface-variant tabular-nums">1 joined</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+            <div class="w-full h-full rounded-full bg-primary animate-pulse"></div>
+          </div>
+        </div>
+
+        <div id="offline-ready-chip" hidden class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.1 14.3L6.7 12.1l1.4-1.4 2.8 2.8 5.8-5.8 1.4 1.4z"/></svg>
+          <span>App cached &amp; ready for offline play</span>
+        </div>
+
+        <button id="leave-btn" type="button" class="font-label text-label-md text-on-surface-variant underline hover:text-error transition-colors duration-state-change">
+          Leave lobby
+        </button>
+      </section>
+
+      <!-- Kicked / Ended Card -->
+      <section id="kicked-card" hidden class="bg-surface/95 border border-error/40 rounded-xl p-gutter-xl shadow-lg flex flex-col items-center text-center gap-gutter-md" aria-label="Removed from lobby">
+        <div class="w-16 h-16 rounded-full bg-error-container text-error flex items-center justify-center">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>
+        </div>
+        <h2 class="font-display text-display-lg-mobile text-on-surface">Disconnected</h2>
+        <p id="kicked-reason" class="text-body-md text-on-surface-variant">You were removed from the lobby by the host.</p>
+        <a href="index.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg border-b-4 border-on-primary-container hover:brightness-105 transition-colors duration-state-change shadow-md">
+          <span>Join again</span>
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/js/supabase.min.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        const chip = document.getElementById('offline-ready-chip');
+        if (chip) chip.hidden = false;
+      }).catch(() => {});
+    }
+
+    (function () {
+      const cfg = window.TOQUIZ_CONFIG || {};
+      const playerId = sessionStorage.getItem('toquiz_player_id');
+      const gameId = sessionStorage.getItem('toquiz_game_id');
+      const pin = sessionStorage.getItem('toquiz_pin');
+      const nickname = sessionStorage.getItem('toquiz_nickname');
+      const avatar = sessionStorage.getItem('toquiz_avatar');
+
+      if (!playerId || !gameId || !pin) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      document.getElementById('header-pin').textContent = `${pin.slice(0, 3)} ${pin.slice(3)}`;
+      document.getElementById('edit-profile-link').href = `profile.html?pin=${encodeURIComponent(pin)}&edit=1`;
+      document.getElementById('player-nickname').textContent = nickname || 'Player';
+      if (avatar) document.getElementById('player-avatar').src = avatar;
+
+      const joinedCountEl = document.getElementById('joined-count');
+      const statusTextEl = document.getElementById('status-text');
+      const waitingCard = document.getElementById('waiting-card');
+      const kickedCard = document.getElementById('kicked-card');
+      const kickedReasonEl = document.getElementById('kicked-reason');
+      const leaveBtn = document.getElementById('leave-btn');
+
+      const supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+      function showKicked(reason) {
+        sessionStorage.removeItem('toquiz_player_id');
+        waitingCard.hidden = true;
+        kickedCard.hidden = false;
+        kickedReasonEl.textContent = reason || 'You were removed from the lobby by the host.';
+      }
+
+      async function refreshLobbyState() {
+        const { data: players } = await supabase
+          .from('players')
+          .select('id, nickname, avatar')
+          .eq('game_id', gameId);
+
+        if (!players) return;
+        const me = players.find((p) => p.id === playerId);
+        if (!me) {
+          showKicked('You were removed from the lobby by the host.');
+          return;
+        }
+        document.getElementById('player-nickname').textContent = me.nickname;
+        document.getElementById('player-avatar').src = me.avatar;
+        joinedCountEl.textContent = `${players.length} joined`;
+        sessionStorage.setItem('toquiz_player_count', String(players.length));
+      }
+
+      async function checkGameStatus() {
+        const { data: game } = await supabase
+          .from('games')
+          .select('status, quiz_pack')
+          .eq('id', gameId)
+          .maybeSingle();
+
+        if (!game) {
+          showKicked('The host closed this lobby.');
+          return;
+        }
+        if (game.status === 'started') {
+          // Step 2 will download game.quiz_pack to localStorage/IndexedDB and launch the offline question pad!
+          localStorage.setItem(`toquiz_pack_${gameId}`, JSON.stringify(game.quiz_pack || []));
+          statusTextEl.textContent = 'Quiz downloaded! (Step 2 player pad coming next)';
+        }
+      }
+
+      // Live Realtime subscriptions
+      supabase
+        .channel(`player-lobby-${gameId}`)
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'players',
+          filter: `game_id=eq.${gameId}`,
+        }, () => {
+          refreshLobbyState();
+        })
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'games',
+          filter: `id=eq.${gameId}`,
+        }, () => {
+          checkGameStatus();
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            statusTextEl.textContent = 'Waiting for host...';
+          }
+        });
+
+      refreshLobbyState();
+      checkGameStatus();
+
+      leaveBtn.addEventListener('click', async () => {
+        await supabase.rpc('player_leave_game', {
+          p_player_id: playerId,
+          p_game_id: gameId,
+        });
+        sessionStorage.removeItem('toquiz_player_id');
+        window.location.href = `index.html?pin=${encodeURIComponent(pin)}`;
+      });
+    })();
+  </script>
+</body>
+</html>

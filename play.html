@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TO-Quiz — Play</title>
+  <link rel="icon" type="image/png" href="assets/logos/to-badge-black-on-yellow-gold.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1E1910">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font-family: Cabin, sans-serif; color: #17130a; background: #fbf8f1 url(assets/images/bg_mobile.svg) center / cover fixed; touch-action: manipulation; }
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #1e1910; color: #fff8e7; font-family: Fredoka, sans-serif; font-weight: 700; }
+    header img { width: 34px; height: 34px; border-radius: 50%; background: #fff0bd; }
+    header .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    header .score { color: #f0c22b; font-variant-numeric: tabular-nums; }
+    main { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    h1, h2, .big { margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+    h1 { font-size: 1.9rem; } h2 { font-size: 1.3rem; } .big { font-size: 3rem; }
+    p { margin: 0; }
+    .card { background: #fff; border: 1px solid #d9d0ba; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; box-shadow: 0 10px 30px #17130a1f; }
+    .ok { background: #12805c; color: #fff; border: 0; } .no { background: #ba1a1a; color: #fff; border: 0; }
+    .top { display: flex; justify-content: space-between; gap: 8px; }
+    .pill { background: #1e1910; color: #f0c22b; border-radius: 99px; padding: 5px 14px; font-family: Fredoka, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bar { height: 10px; background: #eadbb8; border-radius: 99px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: #f0c22b; }
+    .question { background: #fff; border: 1px solid #d9d0ba; border-radius: 14px; padding: 14px; font: 700 1.3rem Fredoka, sans-serif; text-align: center; overflow-wrap: anywhere; }
+    .media { max-width: 100%; max-height: 28vh; margin: 0 auto; border-radius: 12px; }
+    .ans { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 16px; border: 0; border-bottom: 5px solid #0004; border-radius: 14px; font: 700 1.2rem Fredoka, sans-serif; color: #17130a; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    .ans svg { width: 32px; height: 32px; flex: none; }
+    .ans span { min-width: 0; }
+    .ans:active { transform: translateY(2px); }
+    .t0 { background: #e53935; } .t1 { background: #1e88e5; } .t2 { background: #f0c22b; } .t3 { background: #16a34a; }
+    .pop { animation: pop .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+    @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+    .big-pop { background: #1e1910; color: #f0c22b; border-radius: 24px; padding: 36px 16px; }
+    .big-pop p { color: #fff8e7; }
+    .load i { transform-origin: left; animation: load linear both; }
+    @keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .ans { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+    .pad { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(76px, auto); gap: 8px; margin-top: auto; margin-bottom: 3vh; padding-top: 28px; }
+    .pad .ans { gap: 8px; min-width: 0; min-height: 0; padding: 10px; font-size: 1.1rem; }
+    .pad .ans svg { width: 24px; height: 24px; }
+    .pad .ans .letter { width: 28px; height: 28px; flex: none; border-radius: 8px; background: #ffffff59; display: flex; align-items: center; justify-content: center; }
+    .pad .ans .text { flex: 1; }
+    @media (max-width: 340px) { .pad .ans { gap: 6px; padding: 8px; font-size: .95rem; } .pad .ans svg { width: 18px; height: 18px; } .pad .ans .letter { width: 22px; height: 22px; } }
+    .go { font: 700 1.3rem Fredoka, sans-serif; padding: 14px; border: 0; border-bottom: 4px solid #6b5200; border-radius: 12px; background: #f0c22b; color: #17130a; cursor: pointer; text-decoration: none; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <img id="avatar" src="assets/images/avatar_lion.svg" alt="">
+    <span class="name" id="name">Player</span>
+    <span class="score" id="score">0</span>
+  </header>
+  <main id="screen" aria-live="polite"></main>
+
+  <script src="config.js"></script>
+  <script src="assets/js/supabase.min.js"></script>
+  <script src="assets/js/flow.js"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const SHAPES = [
+        'M3 18l-1-11 6 4 4-7 4 7 6-4-1 11z',
+        'M12 2l3 7h7l-6 5 3 8-7-5-7 5 3-8-6-5h7z',
+        'M13 2L4 14h6l-1 8 10-13h-6z',
+        'M12 21C-6 9 6-2 12 6c6-8 18 3 0 15z',
+      ];
+
+      // Everything needed to play lives on the phone, so data can be off.
+      let run = null;
+      let pack = null;
+      try {
+        run = JSON.parse(localStorage.getItem('toquiz_run'));
+        pack = JSON.parse(localStorage.getItem(`toquiz_pack_${run.gameId}`));
+      } catch (err) {}
+      if (!run || !Array.isArray(pack) || !pack.length) {
+        window.location.replace('index.html');
+        return;
+      }
+      const save = () => { try { localStorage.setItem('toquiz_run', JSON.stringify(run)); } catch (err) {} };
+      const F = window.TOQUIZ_FLOW;
+      const startAt = Number(pack[0].startAt);
+      const now = () => Date.now() + (run.offset || 0);
+
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+      function node(tag, cls, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      }
+      function card(cls, ...children) { const c = node('div', `card ${cls}`); c.append(...children); return c; }
+      function show(...children) { $('screen').replaceChildren(...children); window.scrollTo(0, 0); }
+      const fmt = (n) => Number(n).toLocaleString('en-US');
+      const limitMs = (q) => (Number(q.time) || 20) * 1000;
+      const finished = () => run.stage === 'done' || run.stage === 'sent';
+
+      // Same formula the server uses when the score is sent.
+      function pointsFor(q, ms) {
+        if (q.points === 'none') return 0;
+        const base = Math.round(1000 * (1 - ms / limitMs(q) / 2));
+        return q.points === 'double' ? base * 2 : base;
+      }
+
+      // Score and streak are worked out from the saved answers, only for questions already revealed.
+      function tally(upTo) {
+        let score = 0;
+        let streak = 0;
+        for (let n = 0; n <= upTo; n++) {
+          const a = run.answers[n];
+          if (a && a.c === pack[n].correct) { score += pointsFor(pack[n], a.ms); streak += 1; } else streak = 0;
+        }
+        return { score, streak };
+      }
+
+      function answer(i, choice, left) {
+        if (run.answers[i]) return;
+        const q = pack[i];
+        run.answers[i] = { c: choice, ms: Math.min(Math.max(limitMs(q) - left, 0), limitMs(q)) };
+        save();
+        if (navigator.vibrate) navigator.vibrate(40);
+        shown = '';
+        tick();
+      }
+
+      function loadLine(dur, left) {
+        const bar = node('div', 'bar load');
+        const i = node('i');
+        i.style.width = '100%';
+        i.style.animationDuration = `${dur}ms`;
+        i.style.animationDelay = `${left - dur}ms`;
+        bar.append(i);
+        return bar;
+      }
+
+      let shown = '';
+
+      function drawClock(s) {
+        const q = pack[s.i];
+        const picked = run.answers[s.i];
+        const key = `${s.phase}:${s.i}:${picked ? picked.c : ''}`;
+        const top = () => {
+          const t = node('div', 'top');
+          t.append(node('span', 'pill', `Question ${s.i + 1} of ${pack.length}`));
+          return t;
+        };
+        if (key !== shown) {
+          shown = key;
+          $('score').textContent = fmt(tally(s.phase === 'reveal' ? s.i : s.i - 1).score);
+          if (s.phase === 'lead') {
+            const num = node('div', 'big');
+            num.id = 'count';
+            show(card('', node('h1', '', 'Quiz downloaded!'), node('p', '', 'Turn your mobile data OFF now. Keep this page open.'), num));
+          } else if (s.phase === 'popup') {
+            const big = card('big-pop pop', node('div', 'big', `Question ${s.i + 1}`));
+            if (q.points === 'double') big.append(node('p', '', 'Double points!'));
+            show(big);
+          } else if (s.phase === 'read') {
+            show(top(), node('div', 'question pop', q.text), loadLine(s.dur, s.left));
+          } else if (s.phase === 'answer' && !picked) {
+            const t = top();
+            const clock = node('span', 'pill');
+            clock.id = 'count';
+            t.append(clock);
+            const pad = node('div', 'pad');
+            const parts = [t, node('div', 'question', q.text), pad];
+            q.options.forEach((text, n) => {
+              const b = node('button', `ans t${n}`);
+              b.type = 'button';
+              b.style.animationDelay = `${n * 0.08}s`;
+              b.append(F.shape(n), node('span', 'letter', 'ABCD'[n]), node('span', 'text', text));
+              b.onclick = () => {
+                const live = F.at(pack, startAt, now());
+                if (live.phase === 'answer' && live.i === s.i) answer(s.i, n, live.left);
+              };
+              pad.append(b);
+            });
+            show(...parts);
+          } else if (s.phase === 'answer') {
+            show(top(), card('pop', node('h1', '', '🔒 Locked in!'), node('p', '', 'Look at the big screen.')));
+          } else {
+            const right = picked && picked.c === q.correct;
+            const { score, streak } = tally(s.i);
+            const banner = right
+              ? card('ok pop', node('h1', '', '✓ Correct!'), node('div', 'big', `+${fmt(pointsFor(q, picked.ms))}`))
+              : card('no pop', node('h1', '', picked && picked.c !== null ? '✗ Not quite' : "⏱ Time's up"), node('p', '', `Correct answer: ${q.options[q.correct]}`));
+            const info = card('', node('div', 'big', fmt(score)), node('p', '', 'your score'));
+            if (streak > 1) info.append(node('h2', '', `🔥 ${streak} correct in a row`));
+            show(banner, info);
+            if (navigator.vibrate) navigator.vibrate(right ? 60 : [40, 60, 40]);
+          }
+        }
+        const count = $('count');
+        if (count) count.textContent = s.phase === 'lead' ? Math.ceil(s.left / 1000) : `⏱ ${Math.ceil(s.left / 1000)}`;
+      }
+
+      let clockTimer = null;
+      let syncTimer = null;
+
+      function tick() {
+        const s = F.at(pack, startAt, now());
+        // questions that have closed without an answer count as "no answer"
+        const closed = s.phase === 'end' ? pack.length : s.phase === 'reveal' ? s.i + 1 : s.i;
+        for (let n = 0; n < closed; n++) {
+          if (!run.answers[n]) { run.answers[n] = { c: null, ms: limitMs(pack[n]) }; save(); }
+        }
+        if (s.phase !== 'end') return drawClock(s);
+        clearInterval(clockTimer);
+        run.stage = 'done';
+        run.score = tally(pack.length - 1).score;
+        save();
+        render();
+      }
+
+      /* ---------- send the score when data is back ---------- */
+      const cfg = window.TOQUIZ_CONFIG || {};
+      const client = window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+      let syncing = false;
+
+      async function sync() {
+        if (syncing || !client || !['done', 'sent'].includes(run.stage)) return;
+        syncing = true;
+        try {
+          const ids = { p_game_id: String(run.gameId), p_player_id: String(run.playerId) };
+          const { data, error } = run.stage === 'done'
+            ? await client.rpc('player_submit_score', { ...ids, p_answers: run.answers })
+            : await client.rpc('player_standing', ids);
+          if (!error && data) {
+            if (data.ok) {
+              run.stage = 'sent';
+              run.standing = data;
+              run.score = data.score;
+              run.problem = null;
+              save();
+              render();
+            } else if (run.stage === 'done' && data.error) {
+              run.problem = data.error; // e.g. removed, or the host started a new game
+              save();
+              render();
+            }
+          }
+        } catch (err) {
+          // still offline
+        }
+        syncing = false;
+      }
+
+      function renderDone() {
+        const s = run.standing;
+        if (run.stage === 'done') {
+          const message = run.problem
+            ? node('p', '', `Your score could not be sent: ${run.problem}`)
+            : node('p', '', 'Turn your mobile data ON now to send your score and see your rank. Keep this page open.');
+          show(card('', node('h1', '', 'Quiz finished!'), node('div', 'big', fmt(run.score)), node('p', '', 'points'), message));
+          return;
+        }
+        let line = `You are #${s.rank}`;
+        if (s.rank > 1 && s.gap !== null) line += s.gap ? ` — ${fmt(s.gap)} pts behind #${s.rank - 1}` : ` — level on points with #${s.rank - 1}`;
+        const again = node('a', 'go', 'Join another game');
+        again.href = 'index.html';
+        show(
+          card('', node('div', 'big', ['🥇', '🥈', '🥉'][s.rank - 1] || '🎉'), node('h1', '', line),
+            node('div', 'big', fmt(s.score)), node('p', '', 'points'),
+            node('p', '', s.submitted < s.players
+              ? `${s.submitted} of ${s.players} scores received so far. Your rank may still change.`
+              : `All ${s.players} scores are in. This is your final rank.`)),
+          again,
+        );
+      }
+
+      function render() {
+        $('name').textContent = run.nickname;
+        $('avatar').src = /^assets\/images\/avatar_\w+\.svg$/.test(run.avatar) ? run.avatar : 'assets/images/avatar_lion.svg';
+        if (!finished()) return;
+        $('score').textContent = fmt(run.score);
+        renderDone();
+        if (!syncTimer) syncTimer = setInterval(sync, 4000);
+      }
+
+      window.addEventListener('online', sync);
+      render();
+      if (finished()) sync();
+      else if (!startAt) window.location.replace('index.html');
+      else {
+        clockTimer = setInterval(tick, 100);
+        tick();
+      }
+    })();
+  </script>
+</body>
+</html>

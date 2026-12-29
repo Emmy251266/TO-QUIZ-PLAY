@@ -95,6 +95,7 @@
 
   <script src="config.js"></script>
   <script src="assets/js/supabase.min.js"></script>
+  <script src="assets/js/flow.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').then(() => {
@@ -155,22 +156,46 @@
         sessionStorage.setItem('toquiz_player_count', String(players.length));
       }
 
+      let downloading = false;
       async function checkGameStatus() {
-        const { data: game } = await supabase
+        if (downloading || !kickedCard.hidden) return;
+        const { data: game, error } = await supabase
           .from('games')
-          .select('status, quiz_pack')
+          .select('status')
           .eq('id', gameId)
           .maybeSingle();
 
+        if (error) return; // weak network: try again on the next check
         if (!game) {
           showKicked('The host closed this lobby.');
           return;
         }
-        if (game.status === 'started') {
-          // Step 2 will download game.quiz_pack to localStorage/IndexedDB and launch the offline question pad!
-          localStorage.setItem(`toquiz_pack_${gameId}`, JSON.stringify(game.quiz_pack || []));
-          statusTextEl.textContent = 'Quiz downloaded! (Step 2 player pad coming next)';
+        if (game.status !== 'started' || downloading) return;
+
+        downloading = true;
+        statusTextEl.textContent = 'Downloading quiz...';
+        const { data } = await supabase.from('games').select('quiz_pack').eq('id', gameId).maybeSingle();
+        if (!data || !Array.isArray(data.quiz_pack) || !data.quiz_pack.length) {
+          downloading = false;
+          return;
         }
+        const offset = await window.TOQUIZ_FLOW.clockOffset();
+        try {
+          // remove packs from older games so the phone does not fill up
+          Object.keys(localStorage).filter((k) => k.startsWith('toquiz_pack_')).forEach((k) => localStorage.removeItem(k));
+          localStorage.setItem(`toquiz_pack_${gameId}`, JSON.stringify(data.quiz_pack));
+          localStorage.setItem('toquiz_run', JSON.stringify({
+            gameId, playerId, pin, offset,
+            nickname: sessionStorage.getItem('toquiz_nickname') || nickname || 'Player',
+            avatar: sessionStorage.getItem('toquiz_avatar') || avatar || 'assets/images/avatar_lion.svg',
+            stage: 'ready', i: 0, answers: [], score: 0, streak: 0,
+          }));
+        } catch (err) {
+          downloading = false;
+          statusTextEl.textContent = 'Phone storage is full. Free some space, then refresh.';
+          return;
+        }
+        window.location.href = 'play.html';
       }
 
       // Live Realtime subscriptions
@@ -200,6 +225,8 @@
 
       refreshLobbyState();
       checkGameStatus();
+      // Backup in case the live connection misses the Start message.
+      setInterval(checkGameStatus, 4000);
 
       leaveBtn.addEventListener('click', async () => {
         await supabase.rpc('player_leave_game', {

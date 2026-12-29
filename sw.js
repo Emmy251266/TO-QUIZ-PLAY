@@ -1,9 +1,11 @@
-const CACHE_NAME = 'to-quiz-player-v3';
+const CACHE_NAME = 'to-quiz-player-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './profile.html',
   './waiting.html',
+  './play.html',
+  './assets/js/flow.js',
   './config.js',
   './manifest.json',
   './assets/css/fonts.css',
